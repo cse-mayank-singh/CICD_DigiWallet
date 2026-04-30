@@ -1,0 +1,8 @@
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\client\UserClient.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\config\KafkaConfig.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\dto\UserDTO.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\NotificationServiceApplication.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\service\EmailService.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\service\impl\EmailServiceImpl.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\service\impl\NotificationConsumerImpl.java
+D:\Phoenix\pro project\DigiWalletUpdated\notification_service\src\main\java\com\loayaltyService\notification_service\service\NotificationConsumer.java

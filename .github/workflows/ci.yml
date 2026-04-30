@@ -1,0 +1,137 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: 
+          - api-gateway
+          - auth-service
+          - eureka-server
+          - notification_service
+          - reward-service
+          - user-service
+          - wallet-service
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+        
+    - name: Build with Maven
+      working-directory: ./${{ matrix.service }}
+      run: mvn -B package --file pom.xml
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Use Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        cache-dependency-path: './frontend/package-lock.json'
+        
+    - name: Install dependencies
+      working-directory: ./frontend
+      run: npm ci
+      
+    - name: Build
+      working-directory: ./frontend
+      run: npm run build
+      
+    - name: Test
+      working-directory: ./frontend
+      run: npm test -- --run
+
+  deploy-frontend:
+    needs: build-frontend
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: './frontend/package-lock.json'
+          
+      - name: Install dependencies & Build
+        working-directory: ./frontend
+        run: |
+          npm ci
+          npm run build
+          
+      - name: Deploy to Netlify
+        uses: nwtgck/actions-netlify@v3.0
+        with:
+          publish-dir: './frontend/dist'
+          production-branch: 'main'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "Deploy from GitHub Actions"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+  deploy-backend:
+    needs: build-backend
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Deploy - API Gateway
+        if: ${{ env.RENDER_API_GATEWAY != '' }}
+        run: curl -X POST ${{ env.RENDER_API_GATEWAY }}
+        env:
+          RENDER_API_GATEWAY: ${{ secrets.RENDER_DEPLOY_HOOK_API_GATEWAY }}
+
+      - name: Trigger Render Deploy - Auth Service
+        if: ${{ env.RENDER_AUTH_SERVICE != '' }}
+        run: curl -X POST ${{ env.RENDER_AUTH_SERVICE }}
+        env:
+          RENDER_AUTH_SERVICE: ${{ secrets.RENDER_DEPLOY_HOOK_AUTH_SERVICE }}
+
+      - name: Trigger Render Deploy - Eureka Server
+        if: ${{ env.RENDER_EUREKA_SERVER != '' }}
+        run: curl -X POST ${{ env.RENDER_EUREKA_SERVER }}
+        env:
+          RENDER_EUREKA_SERVER: ${{ secrets.RENDER_DEPLOY_HOOK_EUREKA_SERVER }}
+
+      - name: Trigger Render Deploy - Notification Service
+        if: ${{ env.RENDER_NOTIFICATION_SERVICE != '' }}
+        run: curl -X POST ${{ env.RENDER_NOTIFICATION_SERVICE }}
+        env:
+          RENDER_NOTIFICATION_SERVICE: ${{ secrets.RENDER_DEPLOY_HOOK_NOTIFICATION_SERVICE }}
+
+      - name: Trigger Render Deploy - Reward Service
+        if: ${{ env.RENDER_REWARD_SERVICE != '' }}
+        run: curl -X POST ${{ env.RENDER_REWARD_SERVICE }}
+        env:
+          RENDER_REWARD_SERVICE: ${{ secrets.RENDER_DEPLOY_HOOK_REWARD_SERVICE }}
+
+      - name: Trigger Render Deploy - User Service
+        if: ${{ env.RENDER_USER_SERVICE != '' }}
+        run: curl -X POST ${{ env.RENDER_USER_SERVICE }}
+        env:
+          RENDER_USER_SERVICE: ${{ secrets.RENDER_DEPLOY_HOOK_USER_SERVICE }}
+
+      - name: Trigger Render Deploy - Wallet Service
+        if: ${{ env.RENDER_WALLET_SERVICE != '' }}
+        run: curl -X POST ${{ env.RENDER_WALLET_SERVICE }}
+        env:
+          RENDER_WALLET_SERVICE: ${{ secrets.RENDER_DEPLOY_HOOK_WALLET_SERVICE }}
